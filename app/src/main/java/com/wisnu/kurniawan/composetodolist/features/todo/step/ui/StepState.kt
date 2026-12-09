@@ -25,6 +25,8 @@ data class StepState(
     val showDueDatePicker: Boolean = false,
     val dueTimeInitial: LocalTime = DateTimeProviderImpl().now().toLocalTime(),
     val showDueTimePicker: Boolean = false,
+    val checklistProgress: ChecklistProgressState = ChecklistProgressState.Hidden,
+    val snoozeState: DueDateSnoozeState = DueDateSnoozeState.Hidden,
 ) {
     val validEditTaskName = editTaskName.text.isNotBlank()
     val validEditStepName = editStepName.text.isNotBlank()

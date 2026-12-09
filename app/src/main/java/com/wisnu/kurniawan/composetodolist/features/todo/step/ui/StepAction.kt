@@ -24,6 +24,8 @@ sealed class StepAction {
     }
 
     sealed class StepItemAction : StepAction() {
+        object ToggleAllSteps : StepItemAction()
+
         sealed class Edit : StepItemAction() {
             data class ClickSave(val stepId: String) : Edit()
             data class OnShow(val stepId: String) : Edit()
@@ -45,4 +47,6 @@ sealed class StepAction {
         object OnShow : NoteAction()
         data class ChangeNote(val note: TextFieldValue) : NoteAction()
     }
+
+    data class ApplyDueDateSnooze(val preset: DueDateSnoozePreset) : StepAction()
 }
