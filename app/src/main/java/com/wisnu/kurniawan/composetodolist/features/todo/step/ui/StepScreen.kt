@@ -125,8 +125,7 @@ fun StepScreen(
     HandleEffect(viewModel) {
         when (it) {
             is StepEffect.ScrollTo -> {
-                val targetIndex = if (state.checklistProgress != null) it.position + 1 else it.position
-                listState.animateScrollToItem(targetIndex)
+                listState.animateScrollToItem(it.position)
             }
         }
     }
@@ -243,13 +242,20 @@ private fun StepScreen(
             onClickTaskStatus = onClickTaskStatus
         )
 
+        if (checklistProgress != null) {
+            StepChecklistProgressSummary(
+                checklistProgress = checklistProgress,
+                color = color,
+                onClickBulkAction = onClickStepsBulkAction,
+            )
+        }
+
         StepContent(
             modifier = Modifier.weight(1f),
             task = task,
             dueDateTitle = task.dueDateDisplayable(resources) ?: stringResource(R.string.todo_add_due_date_task),
             dueDateTimeTitle = task.timeDisplayable() ?: stringResource(R.string.todo_add_due_date_time_task),
             steps = steps,
-            checklistProgress = checklistProgress,
             dueDateSnoozeOptions = dueDateSnoozeOptions,
             color = color,
             note = task.note,
@@ -263,7 +269,6 @@ private fun StepScreen(
             dueTimeInitial = dueTimeInitial,
 
             onClickCreateStep = onClickCreateStep,
-            onClickStepsBulkAction = onClickStepsBulkAction,
             onClickStep = onClickStep,
             onClickStepStatus = onClickStepStatus,
             onSwipeToDeleteStep = onSwipeToDeleteStep,
@@ -417,7 +422,6 @@ private fun StepContent(
     dueDateTitle: String,
     dueDateTimeTitle: String,
     steps: List<ToDoStep>,
-    checklistProgress: StepChecklistProgress?,
     dueDateSnoozeOptions: List<DueDateSnoozeOption>,
     note: String,
     noteUpdatedAtTitle: String,
@@ -434,7 +438,6 @@ private fun StepContent(
     onClickStepStatus: (ToDoStep) -> Unit,
     onSwipeToDeleteStep: (ToDoStep) -> Unit,
     onClickCreateStep: () -> Unit,
-    onClickStepsBulkAction: () -> Unit,
 
     onClickDueDateItem: () -> Unit,
     onClickDueDateItemSelect: (LocalDate?) -> Unit,
@@ -500,16 +503,6 @@ private fun StepContent(
         modifier = modifier.fillMaxSize(),
         state = listState
     ) {
-        if (checklistProgress != null) {
-            item(key = "step_checklist_progress") {
-                StepChecklistProgressSummary(
-                    checklistProgress = checklistProgress,
-                    color = color,
-                    onClickBulkAction = onClickStepsBulkAction,
-                )
-            }
-        }
-
         items(items = steps, key = { item -> item.id }) { item ->
             StepCell(
                 modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
