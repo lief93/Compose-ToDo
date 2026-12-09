@@ -3,6 +3,7 @@ package com.wisnu.kurniawan.composetodolist.features.todo.step.ui
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -30,6 +32,7 @@ import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
@@ -37,6 +40,7 @@ import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -89,6 +93,7 @@ import com.wisnu.kurniawan.composetodolist.foundation.uicomponent.dueDateDisplay
 import com.wisnu.kurniawan.composetodolist.foundation.uicomponent.noteUpdatedAtDisplayable
 import com.wisnu.kurniawan.composetodolist.foundation.uicomponent.timeDisplayable
 import com.wisnu.kurniawan.composetodolist.foundation.viewmodel.HandleEffect
+import com.wisnu.kurniawan.composetodolist.model.DueDateSnoozePreset
 import com.wisnu.kurniawan.composetodolist.model.ToDoStatus
 import com.wisnu.kurniawan.composetodolist.model.ToDoStep
 import com.wisnu.kurniawan.composetodolist.model.ToDoTask
@@ -126,6 +131,8 @@ fun StepScreen(
         onClickBack = onClickBack,
         task = state.task,
         steps = state.task.steps,
+        checklistSummary = state.checklistSummary,
+        snoozeItems = state.snoozeItems,
         color = state.color.toColor(),
         listState = listState,
 
@@ -140,6 +147,7 @@ fun StepScreen(
         onClickCreateStep = onClickCreateStep,
         onClickStep = { onClickStep(it.id) },
         onClickStepStatus = { viewModel.dispatch(StepAction.StepItemAction.Edit.OnToggleStatus(it)) },
+        onClickToggleAllSteps = { viewModel.dispatch(StepAction.StepItemAction.Edit.ToggleAllStatus) },
         onSwipeToDeleteStep = { viewModel.dispatch(StepAction.StepItemAction.Edit.Delete(it)) },
         onClickTaskDelete = {
             viewModel.dispatch(StepAction.TaskAction.Delete)
@@ -171,6 +179,9 @@ fun StepScreen(
         onCheckDueTimeItemChange = { checked ->
             viewModel.dispatch(StepAction.TaskAction.ChangeDueTime(checked))
         },
+        onClickSnoozePreset = { preset ->
+            viewModel.dispatch(StepAction.TaskAction.SelectDueDateSnooze(preset))
+        },
 
         onClickRepeatItem = onClickRepeatItem,
         onClickUpdateNote = onClickUpdateNote
@@ -182,6 +193,8 @@ private fun StepScreen(
     onClickBack: () -> Unit,
     task: ToDoTask,
     steps: List<ToDoStep>,
+    checklistSummary: StepChecklistSummary?,
+    snoozeItems: List<DueDateSnoozeItem>,
     color: Color,
     listState: LazyListState,
 
@@ -196,6 +209,7 @@ private fun StepScreen(
     onClickCreateStep: () -> Unit,
     onClickStep: (ToDoStep) -> Unit,
     onClickStepStatus: (ToDoStep) -> Unit,
+    onClickToggleAllSteps: () -> Unit,
     onSwipeToDeleteStep: (ToDoStep) -> Unit,
     onClickTaskDelete: () -> Unit,
 
@@ -208,6 +222,7 @@ private fun StepScreen(
     onClickDueTimeItemSelect: (LocalTime) -> Unit,
     onClickDueTimeItemCancel: () -> Unit,
     onCheckDueTimeItemChange: (Boolean) -> Unit,
+    onClickSnoozePreset: (DueDateSnoozePreset) -> Unit,
 
     onClickRepeatItem: () -> Unit,
     onClickUpdateNote: () -> Unit,
@@ -230,6 +245,8 @@ private fun StepScreen(
             dueDateTitle = task.dueDateDisplayable(resources) ?: stringResource(R.string.todo_add_due_date_task),
             dueDateTimeTitle = task.timeDisplayable() ?: stringResource(R.string.todo_add_due_date_time_task),
             steps = steps,
+            checklistSummary = checklistSummary,
+            snoozeItems = snoozeItems,
             color = color,
             note = task.note,
             noteUpdatedAtTitle = task.noteUpdatedAtDisplayable(),
@@ -244,6 +261,7 @@ private fun StepScreen(
             onClickCreateStep = onClickCreateStep,
             onClickStep = onClickStep,
             onClickStepStatus = onClickStepStatus,
+            onClickToggleAllSteps = onClickToggleAllSteps,
             onSwipeToDeleteStep = onSwipeToDeleteStep,
 
             onClickDueDateItem = onClickDueDateItem,
@@ -255,6 +273,7 @@ private fun StepScreen(
             onClickDueTimeItemSelect = onClickDueTimeItemSelect,
             onClickDueTimeItemCancel = onClickDueTimeItemCancel,
             onCheckDueTimeItemChange = onCheckDueTimeItemChange,
+            onClickSnoozePreset = onClickSnoozePreset,
 
             onClickRepeatItem = onClickRepeatItem,
             onClickUpdateNote = onClickUpdateNote
@@ -394,6 +413,8 @@ private fun StepContent(
     dueDateTitle: String,
     dueDateTimeTitle: String,
     steps: List<ToDoStep>,
+    checklistSummary: StepChecklistSummary?,
+    snoozeItems: List<DueDateSnoozeItem>,
     note: String,
     noteUpdatedAtTitle: String,
     color: Color,
@@ -407,6 +428,7 @@ private fun StepContent(
 
     onClickStep: (ToDoStep) -> Unit,
     onClickStepStatus: (ToDoStep) -> Unit,
+    onClickToggleAllSteps: () -> Unit,
     onSwipeToDeleteStep: (ToDoStep) -> Unit,
     onClickCreateStep: () -> Unit,
 
@@ -419,6 +441,7 @@ private fun StepContent(
     onClickDueTimeItemSelect: (LocalTime) -> Unit,
     onClickDueTimeItemCancel: () -> Unit,
     onCheckDueTimeItemChange: (Boolean) -> Unit,
+    onClickSnoozePreset: (DueDateSnoozePreset) -> Unit,
 
     onClickRepeatItem: () -> Unit,
     onClickUpdateNote: () -> Unit,
@@ -473,6 +496,16 @@ private fun StepContent(
         modifier = modifier.fillMaxSize(),
         state = listState
     ) {
+        if (checklistSummary != null) {
+            item(key = "step_checklist_summary") {
+                StepProgressSummaryBar(
+                    summary = checklistSummary,
+                    color = color,
+                    onClickBulkAction = onClickToggleAllSteps
+                )
+            }
+        }
+
         items(items = steps, key = { item -> item.id }) { item ->
             StepCell(
                 modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
@@ -546,6 +579,13 @@ private fun StepContent(
                     Color.Unspecified
                 }
             )
+            if (snoozeItems.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                DueDateQuickSnoozeRow(
+                    snoozeItems = snoozeItems,
+                    onClickSnoozePreset = onClickSnoozePreset
+                )
+            }
             Spacer(Modifier.height(16.dp))
 
             if (task.isDueDateSet()) {
@@ -793,6 +833,70 @@ private fun ActionContentCell(
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = DividerAlpha))
             }
+        }
+    }
+}
+
+@Composable
+private fun StepProgressSummaryBar(
+    summary: StepChecklistSummary,
+    color: Color,
+    onClickBulkAction: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = summary.progressText,
+                style = MaterialTheme.typography.titleSmall
+            )
+            TextButton(onClick = onClickBulkAction) {
+                Text(
+                    text = stringResource(summary.actionLabelRes),
+                    color = color
+                )
+            }
+        }
+        LinearProgressIndicator(
+            progress = { summary.progress },
+            modifier = Modifier.fillMaxWidth(),
+            color = color,
+            trackColor = color.copy(alpha = AlphaDisabled)
+        )
+    }
+}
+
+@Composable
+private fun DueDateQuickSnoozeRow(
+    snoozeItems: List<DueDateSnoozeItem>,
+    onClickSnoozePreset: (DueDateSnoozePreset) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        snoozeItems.forEach { item ->
+            AssistChip(
+                onClick = { onClickSnoozePreset(item.preset) },
+                enabled = item.enabled,
+                label = {
+                    Text(
+                        text = stringResource(item.preset.displayable()),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            )
         }
     }
 }

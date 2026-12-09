@@ -2,6 +2,7 @@ package com.wisnu.kurniawan.composetodolist.features.todo.step.data
 
 import com.wisnu.kurniawan.composetodolist.foundation.wrapper.DateTimeProvider
 import com.wisnu.kurniawan.composetodolist.foundation.wrapper.IdProvider
+import com.wisnu.kurniawan.composetodolist.model.DueDateSnoozePreset
 import com.wisnu.kurniawan.composetodolist.model.ToDoColor
 import com.wisnu.kurniawan.composetodolist.model.ToDoRepeat
 import com.wisnu.kurniawan.composetodolist.model.ToDoStep
@@ -17,6 +18,8 @@ interface IStepEnvironment {
     suspend fun toggleTaskStatus(task: ToDoTask)
     suspend fun setRepeatTask(task: ToDoTask, toDoRepeat: ToDoRepeat)
     suspend fun toggleStepStatus(step: ToDoStep)
+    suspend fun toggleAllStepsStatus(steps: List<ToDoStep>)
+    suspend fun snoozeTaskDueDate(task: ToDoTask, preset: DueDateSnoozePreset)
     suspend fun createStep(name: String, taskId: String)
     suspend fun deleteStep(step: ToDoStep)
     suspend fun updateTask(name: String, taskId: String)

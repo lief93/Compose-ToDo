@@ -41,7 +41,15 @@ class StepViewModel @Inject constructor(
             if (taskId != null && listId != null) {
                 environment.getTask(taskId, listId)
                     .collect { (task, color) ->
-                        setState { copy(task = task, color = color, repeatItems = repeatItems.select(task.repeat)) }
+                        val now = environment.dateTimeProvider.now()
+                        setState {
+                            copy(
+                                task = task,
+                                color = color,
+                                repeatItems = repeatItems.select(task.repeat),
+                                snoozeItems = task.buildSnoozeItems(now)
+                            )
+                        }
                     }
             }
         }
@@ -98,6 +106,14 @@ class StepViewModel @Inject constructor(
                         val newDateTime = state.value.task.updatedDate(action.date)
                         environment.updateTaskDueDate(newDateTime, true, state.value.task.id)
                     }
+                }
+            }
+
+            is StepAction.TaskAction.SelectDueDateSnooze -> {
+                viewModelScope.launch {
+                    environment.snoozeTaskDueDate(state.value.task, action.preset)
+                    val now = environment.dateTimeProvider.now()
+                    setState { copy(snoozeItems = task.buildSnoozeItems(now)) }
                 }
             }
 
@@ -225,6 +241,11 @@ class StepViewModel @Inject constructor(
             is StepAction.StepItemAction.Edit.OnToggleStatus -> {
                 viewModelScope.launch {
                     environment.toggleStepStatus(action.step)
+                }
+            }
+            StepAction.StepItemAction.Edit.ToggleAllStatus -> {
+                viewModelScope.launch {
+                    environment.toggleAllStepsStatus(state.value.task.steps)
                 }
             }
             is StepAction.StepItemAction.Edit.Delete -> {

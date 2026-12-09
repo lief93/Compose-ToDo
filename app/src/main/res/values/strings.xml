@@ -56,9 +56,14 @@
     <string name="todo_update_group_list">Add list to group</string>
     <string name="todo_step_rename">Rename step</string>
     <string name="todo_step_next">Next step</string>
+    <string name="todo_step_complete_all">Complete all</string>
+    <string name="todo_step_reset_all">Reset all</string>
     <string name="todo_add_due_date_task">Add due date</string>
     <string name="todo_add_due_date_time_task">Time</string>
     <string name="todo_add_due_date_repeat_task">Repeat</string>
+    <string name="todo_due_date_snooze_later_today">Later Today (+3h)</string>
+    <string name="todo_due_date_snooze_tomorrow">Tomorrow (09:00)</string>
+    <string name="todo_due_date_snooze_next_monday">Next Monday (09:00)</string>
     <string name="todo_repeat_never">Never</string>
     <string name="todo_repeat_daily">Daily</string>
     <string name="todo_repeat_weekdays">Weekdays</string>
