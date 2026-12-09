@@ -125,7 +125,8 @@ fun StepScreen(
     HandleEffect(viewModel) {
         when (it) {
             is StepEffect.ScrollTo -> {
-                listState.animateScrollToItem(it.position)
+                val targetIndex = if (state.checklistProgress != null) it.position + 1 else it.position
+                listState.animateScrollToItem(targetIndex)
             }
         }
     }

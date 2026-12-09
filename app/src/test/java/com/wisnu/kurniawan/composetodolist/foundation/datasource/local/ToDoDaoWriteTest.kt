@@ -1118,6 +1118,7 @@ class ToDoDaoWriteTest {
         val unknownGroupId = "unknown"
         val listId1 = "listId1"
         val taskId1 = "taskId1"
+        val taskId2 = "taskId2"
         val group1 = ToDoGroupDb(
             id = unknownGroupId,
             name = "group1",
@@ -1135,6 +1136,14 @@ class ToDoDaoWriteTest {
         val task1 = ToDoTaskDb(
             id = taskId1,
             name = "task1",
+            listId = listId1,
+            status = ToDoStatus.IN_PROGRESS,
+            createdAt = DateFactory.constantDate,
+            updatedAt = DateFactory.constantDate,
+        )
+        val task2 = ToDoTaskDb(
+            id = taskId2,
+            name = "task2",
             listId = listId1,
             status = ToDoStatus.IN_PROGRESS,
             createdAt = DateFactory.constantDate,
@@ -1164,11 +1173,19 @@ class ToDoDaoWriteTest {
             createdAt = DateFactory.constantDate,
             updatedAt = DateFactory.constantDate,
         )
+        val step4 = ToDoStepDb(
+            id = "4",
+            name = "step4",
+            taskId = taskId2,
+            status = ToDoStatus.IN_PROGRESS,
+            createdAt = DateFactory.constantDate,
+            updatedAt = DateFactory.constantDate,
+        )
 
         toDoGroupWriteDao.insertGroup(listOf(group1))
         toDoListWriteDao.insertList(listOf(list1))
-        toDoTaskWriteDao.insertTask(listOf(task1))
-        toDoStepWriteDao.insertStep(listOf(step1, step2, step3))
+        toDoTaskWriteDao.insertTask(listOf(task1, task2))
+        toDoStepWriteDao.insertStep(listOf(step1, step2, step3, step4))
 
         toDoStepWriteDao.updateStepStatus(
             ids = listOf(step1.id, step3.id),
@@ -1181,6 +1198,7 @@ class ToDoDaoWriteTest {
                 step1.copy(status = ToDoStatus.COMPLETE, updatedAt = updatedAt),
                 step2,
                 step3.copy(status = ToDoStatus.COMPLETE, updatedAt = updatedAt),
+                step4,
             )
         )
     }
