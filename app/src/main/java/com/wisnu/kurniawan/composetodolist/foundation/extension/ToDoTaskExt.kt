@@ -5,28 +5,37 @@ import com.wisnu.kurniawan.composetodolist.foundation.wrapper.DateTimeProviderIm
 import com.wisnu.kurniawan.composetodolist.model.DueDateSnoozePreset
 import com.wisnu.kurniawan.composetodolist.model.ToDoRepeat
 import com.wisnu.kurniawan.composetodolist.model.ToDoStatus
+import com.wisnu.kurniawan.composetodolist.model.ToDoStep
 import com.wisnu.kurniawan.composetodolist.model.ToDoTask
 import java.time.DayOfWeek
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.temporal.TemporalAdjusters
 
 val DEFAULT_TASK_LOCAL_TIME: LocalTime = LocalTime.of(23, 59)
-val DEFAULT_SNOOZE_LOCAL_TIME: LocalTime = LocalTime.of(9, 0)
-private const val LATER_TODAY_SNOOZE_HOURS: Long = 3L
+
+data class BulkStepStatusUpdate(
+    val stepIdsToUpdate: List<String>,
+    val targetStatus: ToDoStatus,
+)
+
+fun List<ToDoStep>.resolveBulkStatusUpdate(): BulkStepStatusUpdate? {
+    if (isEmpty()) return null
+    val targetStatus = if (all { it.status == ToDoStatus.COMPLETE }) {
+        ToDoStatus.IN_PROGRESS
+    } else {
+        ToDoStatus.COMPLETE
+    }
+    val idsToUpdate = filter { it.status != targetStatus }.map { it.id }
+    return if (idsToUpdate.isNotEmpty()) {
+        BulkStepStatusUpdate(stepIdsToUpdate = idsToUpdate, targetStatus = targetStatus)
+    } else {
+        null
+    }
+}
 
 fun ToDoTask.canQuickSnooze(): Boolean {
     return dueDate != null && status == ToDoStatus.IN_PROGRESS
-}
-
-fun DueDateSnoozePreset.isAvailableAt(now: LocalDateTime): Boolean {
-    return when (this) {
-        DueDateSnoozePreset.LATER_TODAY ->
-            now.plusHours(LATER_TODAY_SNOOZE_HOURS).toLocalDate() == now.toLocalDate()
-        DueDateSnoozePreset.TOMORROW,
-        DueDateSnoozePreset.NEXT_MONDAY -> true
-    }
 }
 
 fun ToDoTask.calculateSnoozedDueDate(
@@ -36,34 +45,20 @@ fun ToDoTask.calculateSnoozedDueDate(
     if (!canQuickSnooze() || !preset.isAvailableAt(now)) {
         return null
     }
-    val preservedOrDefaultTime = if (isDueDateTimeSet && dueDate != null) {
-        dueDate.toLocalTime()
-    } else {
-        DEFAULT_SNOOZE_LOCAL_TIME
-    }
-    val (rawTargetDate, targetTime) = when (preset) {
-        DueDateSnoozePreset.LATER_TODAY -> {
-            val laterToday = now.plusHours(LATER_TODAY_SNOOZE_HOURS)
-                .withSecond(0)
-                .withNano(0)
-            laterToday.toLocalDate() to laterToday.toLocalTime()
-        }
-        DueDateSnoozePreset.TOMORROW ->
-            now.toLocalDate().plusDays(1) to preservedOrDefaultTime
-        DueDateSnoozePreset.NEXT_MONDAY ->
-            now.toLocalDate().with(TemporalAdjusters.next(DayOfWeek.MONDAY)) to preservedOrDefaultTime
-    }
+    val preservedTime = if (isDueDateTimeSet) dueDate?.toLocalTime() else null
+    val candidate = preset.resolveTargetDateTime(now, preservedTime)
 
+    val candidateDate = candidate.toLocalDate()
     val resolvedDate = if (
         repeat == ToDoRepeat.WEEKDAYS &&
-        (rawTargetDate.dayOfWeek == DayOfWeek.SATURDAY || rawTargetDate.dayOfWeek == DayOfWeek.SUNDAY)
+        (candidateDate.dayOfWeek == DayOfWeek.SATURDAY || candidateDate.dayOfWeek == DayOfWeek.SUNDAY)
     ) {
-        rawTargetDate.with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+        candidateDate.with(TemporalAdjusters.next(DayOfWeek.MONDAY))
     } else {
-        rawTargetDate
+        candidateDate
     }
 
-    return LocalDateTime.of(resolvedDate, targetTime)
+    return LocalDateTime.of(resolvedDate, candidate.toLocalTime())
 }
 
 fun ToDoTask.isExpired(currentDate: LocalDateTime = DateTimeProviderImpl().now()): Boolean {

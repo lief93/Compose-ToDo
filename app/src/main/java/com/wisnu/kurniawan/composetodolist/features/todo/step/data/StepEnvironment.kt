@@ -4,6 +4,7 @@ import com.wisnu.kurniawan.composetodolist.foundation.datasource.local.provider.
 import com.wisnu.kurniawan.composetodolist.foundation.datasource.local.provider.ToDoStepProvider
 import com.wisnu.kurniawan.composetodolist.foundation.datasource.local.provider.ToDoTaskProvider
 import com.wisnu.kurniawan.composetodolist.foundation.extension.calculateSnoozedDueDate
+import com.wisnu.kurniawan.composetodolist.foundation.extension.resolveBulkStatusUpdate
 import com.wisnu.kurniawan.composetodolist.foundation.extension.toggle
 import com.wisnu.kurniawan.composetodolist.foundation.extension.toggleStatusHandler
 import com.wisnu.kurniawan.composetodolist.foundation.wrapper.DateTimeProvider
@@ -11,7 +12,6 @@ import com.wisnu.kurniawan.composetodolist.foundation.wrapper.IdProvider
 import com.wisnu.kurniawan.composetodolist.model.DueDateSnoozePreset
 import com.wisnu.kurniawan.composetodolist.model.ToDoColor
 import com.wisnu.kurniawan.composetodolist.model.ToDoRepeat
-import com.wisnu.kurniawan.composetodolist.model.ToDoStatus
 import com.wisnu.kurniawan.composetodolist.model.ToDoStep
 import com.wisnu.kurniawan.composetodolist.model.ToDoTask
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -66,18 +66,8 @@ class StepEnvironment @Inject constructor(
     }
 
     override suspend fun toggleAllStepsStatus(steps: List<ToDoStep>) {
-        if (steps.isEmpty()) return
-        val targetStatus = if (steps.all { it.status == ToDoStatus.COMPLETE }) {
-            ToDoStatus.IN_PROGRESS
-        } else {
-            ToDoStatus.COMPLETE
-        }
-        val stepIdsToUpdate = steps
-            .filter { it.status != targetStatus }
-            .map { it.id }
-        if (stepIdsToUpdate.isNotEmpty()) {
-            toDoStepProvider.updateStepStatus(stepIdsToUpdate, targetStatus, dateTimeProvider.now())
-        }
+        val update = steps.resolveBulkStatusUpdate() ?: return
+        toDoStepProvider.updateStepStatus(update.stepIdsToUpdate, update.targetStatus, dateTimeProvider.now())
     }
 
     override suspend fun createStep(name: String, taskId: String) {

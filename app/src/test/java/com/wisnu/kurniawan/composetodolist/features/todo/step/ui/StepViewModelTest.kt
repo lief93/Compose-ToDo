@@ -288,14 +288,14 @@ class StepViewModelTest : BaseViewModelTest() {
         assertEquals(expectedDue, vm.state.value.task.dueDate)
         assertTrue(vm.state.value.task.isDueDateTimeSet)
 
-        // Advance clock to exactly 21:00:00 (so +3h crosses midnight into 2026-05-07)
+        // Advance clock to exactly 21:00:00 (so +3h crosses midnight into 2026-05-07) without DB emission
         clock.current = LocalDateTime.of(2026, 5, 6, 21, 0, 0)
-        val at21Vm = createViewModel()
-        val at21LaterToday = at21Vm.state.value.snoozeItems.first { it.preset == DueDateSnoozePreset.LATER_TODAY }
-        assertFalse(at21LaterToday.enabled)
+        vm.dispatch(StepAction.TaskAction.RefreshSnoozeAvailability)
+        val refreshedLaterToday = vm.state.value.snoozeItems.first { it.preset == DueDateSnoozePreset.LATER_TODAY }
+        assertFalse(refreshedLaterToday.enabled)
 
-        at21Vm.dispatch(StepAction.TaskAction.SelectDueDateSnooze(DueDateSnoozePreset.LATER_TODAY))
-        assertEquals(expectedDue, at21Vm.state.value.task.dueDate)
+        vm.dispatch(StepAction.TaskAction.SelectDueDateSnooze(DueDateSnoozePreset.LATER_TODAY))
+        assertEquals(expectedDue, vm.state.value.task.dueDate)
     }
 
     @Test

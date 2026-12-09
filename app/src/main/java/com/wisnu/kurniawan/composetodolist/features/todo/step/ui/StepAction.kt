@@ -16,6 +16,7 @@ sealed class StepAction {
         data class SelectRepeat(val repeatItem: ToDoRepeatItem) : TaskAction()
         data class SelectDueDate(val date: LocalDate?) : TaskAction()
         data class SelectDueDateSnooze(val preset: DueDateSnoozePreset) : TaskAction()
+        object RefreshSnoozeAvailability : TaskAction()
         data class ChangeDueDate(val selected: Boolean) : TaskAction()
         object EditDueDate : TaskAction()
         object DismissDueDatePicker : TaskAction()

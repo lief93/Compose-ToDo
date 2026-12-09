@@ -51,11 +51,11 @@ Enhance the Task Detail (`Step`) feature with two cohesive capabilities:
   - Add a deep `toggleAllStepsStatus(steps)` operation on `IStepEnvironment` / `StepEnvironment` that inspects current steps, determines the target status (`IN_PROGRESS` if all steps are `COMPLETE`, otherwise `COMPLETE`), filters strictly to steps whose current status differs from the target status, and issues a single batch persistence update only for those filtered IDs.
   - Add a deep `snoozeTaskDueDate(task, preset)` operation on `IStepEnvironment` / `StepEnvironment` that reads `dateTimeProvider.now()`, computes the snoozed `LocalDateTime` via the pure domain rule, and persists it with `isDueDateTimeSet = true` (or safely no-ops if ineligible or unavailable at `now`).
 - **Actions & ViewModel Coordination (`StepAction` / `StepViewModel`)**:
-  - Add `ToggleAllStatus` under step item edit actions and `SelectDueDateSnooze(preset)` under task actions.
-  - Recompute `snoozeItems` in `StepViewModel` whenever task state is collected from the reactive task stream and whenever a snooze action is dispatched (so a clock transition past `21:00` refreshes preset availability even when no persistence write occurs).
+  - Add `ToggleAllStatus` under step item edit actions, and `SelectDueDateSnooze(preset)` plus `RefreshSnoozeAvailability` under task actions.
+  - Recompute `snoozeItems` in `StepViewModel` whenever task state is collected from the reactive task stream, on screen resume (`RefreshSnoozeAvailability`), and whenever a snooze action does not trigger a persistence re-emission (so a clock transition past `21:00` refreshes preset availability without requiring a database write).
 - **Task Detail Compose UI (`StepScreen` & Localized Resources)**:
   - Add string resources for `"Complete all"`, `"Reset all"`, `"Later Today (+3h)"`, `"Tomorrow (09:00)"`, and `"Next Monday (09:00)"` in default English resources (with matching entries in Indonesian resources to keep resource tables consistent).
-  - Render the checklist progress summary bar above the step items in `StepScreen` when `checklistSummary != null`, displaying `"<completed>/<total>"`, a Material 3 `LinearProgressIndicator`, and a `TextButton` labeled `"Complete all"` or `"Reset all"`.
+  - Render the checklist progress summary bar directly above the steps list container in `StepScreen` when `checklistSummary != null`, displaying `"<completed>/<total>"`, a Material 3 `LinearProgressIndicator`, and a `TextButton` labeled `"Complete all"` or `"Reset all"`, keeping step list item indices unchanged for scroll-to-new-step effects.
   - Render the horizontal row of Material 3 `AssistChip` presets in the due-date section of `StepScreen` when `snoozeItems` is non-empty, binding each chip's `enabled` state and click action to `SelectDueDateSnooze(preset)`.
 
 ## Testing Decisions

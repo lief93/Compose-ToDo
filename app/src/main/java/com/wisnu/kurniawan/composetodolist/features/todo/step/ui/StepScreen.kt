@@ -69,6 +69,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wisnu.foundation.coredatetime.toLocalDateTime
 import com.wisnu.foundation.coredatetime.toMillis
@@ -118,6 +120,10 @@ fun StepScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.dispatch(StepAction.TaskAction.RefreshSnoozeAvailability)
+    }
 
     HandleEffect(viewModel) {
         when (it) {
@@ -239,13 +245,20 @@ private fun StepScreen(
             onClickTaskStatus = onClickTaskStatus
         )
 
+        if (checklistSummary != null) {
+            StepProgressSummaryBar(
+                summary = checklistSummary,
+                color = color,
+                onClickBulkAction = onClickToggleAllSteps
+            )
+        }
+
         StepContent(
             modifier = Modifier.weight(1f),
             task = task,
             dueDateTitle = task.dueDateDisplayable(resources) ?: stringResource(R.string.todo_add_due_date_task),
             dueDateTimeTitle = task.timeDisplayable() ?: stringResource(R.string.todo_add_due_date_time_task),
             steps = steps,
-            checklistSummary = checklistSummary,
             snoozeItems = snoozeItems,
             color = color,
             note = task.note,
@@ -261,7 +274,6 @@ private fun StepScreen(
             onClickCreateStep = onClickCreateStep,
             onClickStep = onClickStep,
             onClickStepStatus = onClickStepStatus,
-            onClickToggleAllSteps = onClickToggleAllSteps,
             onSwipeToDeleteStep = onSwipeToDeleteStep,
 
             onClickDueDateItem = onClickDueDateItem,
@@ -413,7 +425,6 @@ private fun StepContent(
     dueDateTitle: String,
     dueDateTimeTitle: String,
     steps: List<ToDoStep>,
-    checklistSummary: StepChecklistSummary?,
     snoozeItems: List<DueDateSnoozeItem>,
     note: String,
     noteUpdatedAtTitle: String,
@@ -428,7 +439,6 @@ private fun StepContent(
 
     onClickStep: (ToDoStep) -> Unit,
     onClickStepStatus: (ToDoStep) -> Unit,
-    onClickToggleAllSteps: () -> Unit,
     onSwipeToDeleteStep: (ToDoStep) -> Unit,
     onClickCreateStep: () -> Unit,
 
@@ -496,16 +506,6 @@ private fun StepContent(
         modifier = modifier.fillMaxSize(),
         state = listState
     ) {
-        if (checklistSummary != null) {
-            item(key = "step_checklist_summary") {
-                StepProgressSummaryBar(
-                    summary = checklistSummary,
-                    color = color,
-                    onClickBulkAction = onClickToggleAllSteps
-                )
-            }
-        }
-
         items(items = steps, key = { item -> item.id }) { item ->
             StepCell(
                 modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),

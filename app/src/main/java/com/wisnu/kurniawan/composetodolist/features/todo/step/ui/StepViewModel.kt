@@ -111,9 +111,17 @@ class StepViewModel @Inject constructor(
 
             is StepAction.TaskAction.SelectDueDateSnooze -> {
                 viewModelScope.launch {
+                    val previousDueDate = state.value.task.dueDate
                     environment.snoozeTaskDueDate(state.value.task, action.preset)
-                    val now = environment.dateTimeProvider.now()
-                    setState { copy(snoozeItems = task.buildSnoozeItems(now)) }
+                    if (state.value.task.dueDate == previousDueDate) {
+                        refreshSnoozeItems()
+                    }
+                }
+            }
+
+            StepAction.TaskAction.RefreshSnoozeAvailability -> {
+                viewModelScope.launch {
+                    refreshSnoozeItems()
                 }
             }
 
@@ -273,6 +281,11 @@ class StepViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun refreshSnoozeItems() {
+        val now = environment.dateTimeProvider.now()
+        setState { copy(snoozeItems = task.buildSnoozeItems(now)) }
     }
 
 }
