@@ -3,6 +3,7 @@ package com.wisnu.kurniawan.composetodolist.features.todo.step.ui
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -30,6 +32,7 @@ import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
@@ -37,6 +40,7 @@ import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -69,6 +73,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wisnu.foundation.coredatetime.toLocalDateTime
 import com.wisnu.foundation.coredatetime.toMillis
 import com.wisnu.kurniawan.composetodolist.R
+import com.wisnu.kurniawan.composetodolist.foundation.extension.DueDateSnoozeOption
+import com.wisnu.kurniawan.composetodolist.foundation.extension.DueDateSnoozePreset
+import com.wisnu.kurniawan.composetodolist.foundation.extension.StepBulkStatusAction
+import com.wisnu.kurniawan.composetodolist.foundation.extension.StepChecklistProgress
 import com.wisnu.kurniawan.composetodolist.foundation.extension.displayable
 import com.wisnu.kurniawan.composetodolist.foundation.extension.isExpired
 import com.wisnu.kurniawan.composetodolist.foundation.extension.toColor
@@ -126,6 +134,8 @@ fun StepScreen(
         onClickBack = onClickBack,
         task = state.task,
         steps = state.task.steps,
+        checklistProgress = state.checklistProgress,
+        dueDateSnoozeOptions = state.dueDateSnoozeOptions,
         color = state.color.toColor(),
         listState = listState,
 
@@ -138,6 +148,7 @@ fun StepScreen(
         onClickTaskName = onClickTaskName,
         onClickTaskStatus = { viewModel.dispatch(StepAction.TaskAction.OnToggleStatus) },
         onClickCreateStep = onClickCreateStep,
+        onClickStepsBulkAction = { viewModel.dispatch(StepAction.StepItemAction.ApplyBulkStatus) },
         onClickStep = { onClickStep(it.id) },
         onClickStepStatus = { viewModel.dispatch(StepAction.StepItemAction.Edit.OnToggleStatus(it)) },
         onSwipeToDeleteStep = { viewModel.dispatch(StepAction.StepItemAction.Edit.Delete(it)) },
@@ -157,6 +168,9 @@ fun StepScreen(
         },
         onCheckDueDateItemChange = { checked ->
             viewModel.dispatch(StepAction.TaskAction.ChangeDueDate(checked))
+        },
+        onClickDueDateSnooze = {
+            viewModel.dispatch(StepAction.TaskAction.SelectDueDateSnooze(it))
         },
 
         onClickDueTimeItem = {
@@ -182,6 +196,8 @@ private fun StepScreen(
     onClickBack: () -> Unit,
     task: ToDoTask,
     steps: List<ToDoStep>,
+    checklistProgress: StepChecklistProgress?,
+    dueDateSnoozeOptions: List<DueDateSnoozeOption>,
     color: Color,
     listState: LazyListState,
 
@@ -194,6 +210,7 @@ private fun StepScreen(
     onClickTaskName: () -> Unit,
     onClickTaskStatus: () -> Unit,
     onClickCreateStep: () -> Unit,
+    onClickStepsBulkAction: () -> Unit,
     onClickStep: (ToDoStep) -> Unit,
     onClickStepStatus: (ToDoStep) -> Unit,
     onSwipeToDeleteStep: (ToDoStep) -> Unit,
@@ -203,6 +220,7 @@ private fun StepScreen(
     onClickDueDateItemSelect: (LocalDate?) -> Unit,
     onClickDueDateItemCancel: () -> Unit,
     onCheckDueDateItemChange: (Boolean) -> Unit,
+    onClickDueDateSnooze: (DueDateSnoozePreset) -> Unit,
 
     onClickDueTimeItem: () -> Unit,
     onClickDueTimeItemSelect: (LocalTime) -> Unit,
@@ -230,6 +248,8 @@ private fun StepScreen(
             dueDateTitle = task.dueDateDisplayable(resources) ?: stringResource(R.string.todo_add_due_date_task),
             dueDateTimeTitle = task.timeDisplayable() ?: stringResource(R.string.todo_add_due_date_time_task),
             steps = steps,
+            checklistProgress = checklistProgress,
+            dueDateSnoozeOptions = dueDateSnoozeOptions,
             color = color,
             note = task.note,
             noteUpdatedAtTitle = task.noteUpdatedAtDisplayable(),
@@ -242,6 +262,7 @@ private fun StepScreen(
             dueTimeInitial = dueTimeInitial,
 
             onClickCreateStep = onClickCreateStep,
+            onClickStepsBulkAction = onClickStepsBulkAction,
             onClickStep = onClickStep,
             onClickStepStatus = onClickStepStatus,
             onSwipeToDeleteStep = onSwipeToDeleteStep,
@@ -250,6 +271,7 @@ private fun StepScreen(
             onClickDueDateItemSelect = onClickDueDateItemSelect,
             onClickDueDateItemCancel = onClickDueDateItemCancel,
             onCheckDueDateItemChange = onCheckDueDateItemChange,
+            onClickDueDateSnooze = onClickDueDateSnooze,
 
             onClickDueTimeItem = onClickDueTimeItem,
             onClickDueTimeItemSelect = onClickDueTimeItemSelect,
@@ -394,6 +416,8 @@ private fun StepContent(
     dueDateTitle: String,
     dueDateTimeTitle: String,
     steps: List<ToDoStep>,
+    checklistProgress: StepChecklistProgress?,
+    dueDateSnoozeOptions: List<DueDateSnoozeOption>,
     note: String,
     noteUpdatedAtTitle: String,
     color: Color,
@@ -409,11 +433,13 @@ private fun StepContent(
     onClickStepStatus: (ToDoStep) -> Unit,
     onSwipeToDeleteStep: (ToDoStep) -> Unit,
     onClickCreateStep: () -> Unit,
+    onClickStepsBulkAction: () -> Unit,
 
     onClickDueDateItem: () -> Unit,
     onClickDueDateItemSelect: (LocalDate?) -> Unit,
     onClickDueDateItemCancel: () -> Unit,
     onCheckDueDateItemChange: (Boolean) -> Unit,
+    onClickDueDateSnooze: (DueDateSnoozePreset) -> Unit,
 
     onClickDueTimeItem: () -> Unit,
     onClickDueTimeItemSelect: (LocalTime) -> Unit,
@@ -473,6 +499,16 @@ private fun StepContent(
         modifier = modifier.fillMaxSize(),
         state = listState
     ) {
+        if (checklistProgress != null) {
+            item(key = "step_checklist_progress") {
+                StepChecklistProgressSummary(
+                    checklistProgress = checklistProgress,
+                    color = color,
+                    onClickBulkAction = onClickStepsBulkAction,
+                )
+            }
+        }
+
         items(items = steps, key = { item -> item.id }) { item ->
             StepCell(
                 modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
@@ -546,6 +582,13 @@ private fun StepContent(
                     Color.Unspecified
                 }
             )
+            if (dueDateSnoozeOptions.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                DueDateSnoozeRow(
+                    options = dueDateSnoozeOptions,
+                    onClickSnooze = onClickDueDateSnooze,
+                )
+            }
             Spacer(Modifier.height(16.dp))
 
             if (task.isDueDateSet()) {
@@ -618,6 +661,82 @@ private fun StepContent(
         item {
             Spacer(Modifier.height(70.dp))
         }
+    }
+}
+
+@Composable
+private fun StepChecklistProgressSummary(
+    checklistProgress: StepChecklistProgress,
+    color: Color,
+    onClickBulkAction: () -> Unit,
+) {
+    val actionLabelRes = when (checklistProgress.bulkAction) {
+        StepBulkStatusAction.COMPLETE_ALL -> R.string.todo_step_complete_all
+        StepBulkStatusAction.RESET_ALL -> R.string.todo_step_reset_all
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = checklistProgress.countLabel,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = AlphaMedium),
+        )
+
+        LinearProgressIndicator(
+            progress = { checklistProgress.progress },
+            modifier = Modifier
+                .weight(1f)
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp)),
+            color = color,
+            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = DividerAlpha),
+        )
+
+        TextButton(onClick = onClickBulkAction) {
+            Text(
+                text = stringResource(actionLabelRes),
+                style = MaterialTheme.typography.labelLarge,
+                color = color,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DueDateSnoozeRow(
+    options: List<DueDateSnoozeOption>,
+    onClickSnooze: (DueDateSnoozePreset) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { option ->
+            AssistChip(
+                onClick = { onClickSnooze(option.preset) },
+                enabled = option.enabled,
+                label = {
+                    Text(text = stringResource(option.preset.labelRes()))
+                },
+            )
+        }
+    }
+}
+
+private fun DueDateSnoozePreset.labelRes(): Int {
+    return when (this) {
+        DueDateSnoozePreset.LATER_TODAY -> R.string.todo_snooze_later_today
+        DueDateSnoozePreset.TOMORROW -> R.string.todo_snooze_tomorrow
+        DueDateSnoozePreset.NEXT_MONDAY -> R.string.todo_snooze_next_monday
     }
 }
 

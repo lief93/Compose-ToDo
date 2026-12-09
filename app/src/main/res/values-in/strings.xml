@@ -51,6 +51,11 @@
     <string name="todo_update_group_list">Tambahkan daftar ke grup</string>
     <string name="todo_step_rename">Ganti nama step</string>
     <string name="todo_step_next">Step selanjutnya</string>
+    <string name="todo_step_complete_all">Selesaikan semua</string>
+    <string name="todo_step_reset_all">Atur ulang semua</string>
+    <string name="todo_snooze_later_today">Nanti Hari Ini (+3j)</string>
+    <string name="todo_snooze_tomorrow">Besok (09:00)</string>
+    <string name="todo_snooze_next_monday">Senin Depan (09:00)</string>
     <string name="todo_add_due_date_task">Tambahkan tanggal jatuh tempo</string>
     <string name="todo_add_due_date_time_task">Waktu</string>
     <string name="todo_add_due_date_repeat_task">Ulangi</string>
