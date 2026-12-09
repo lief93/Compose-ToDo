@@ -25,6 +25,9 @@ interface ToDoStepWriteDao {
     @Query("UPDATE ToDoStepDb SET step_status = :status, step_updatedAt = :updatedAt WHERE step_id = :id")
     suspend fun updateStepStatus(id: String, status: ToDoStatus, updatedAt: LocalDateTime)
 
+    @Query("UPDATE ToDoStepDb SET step_status = :status, step_updatedAt = :updatedAt WHERE step_id IN (:ids)")
+    suspend fun updateStepStatus(ids: List<String>, status: ToDoStatus, updatedAt: LocalDateTime)
+
     @Query("DELETE FROM ToDoStepDb WHERE step_id = :id")
     suspend fun deleteStepById(id: String)
 

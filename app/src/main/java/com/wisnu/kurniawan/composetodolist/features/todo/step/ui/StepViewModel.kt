@@ -8,6 +8,8 @@ import com.wisnu.foundation.coreviewmodel.StatefulViewModel
 import com.wisnu.kurniawan.composetodolist.features.todo.detail.ui.select
 import com.wisnu.kurniawan.composetodolist.features.todo.step.data.IStepEnvironment
 import com.wisnu.kurniawan.composetodolist.foundation.extension.DEFAULT_TASK_LOCAL_TIME
+import com.wisnu.kurniawan.composetodolist.foundation.extension.stepIdsRequiringStatus
+import com.wisnu.kurniawan.composetodolist.foundation.extension.toChecklistProgress
 import com.wisnu.kurniawan.composetodolist.model.ToDoTask
 import com.wisnu.kurniawan.composetodolist.runtime.navigation.ARG_LIST_ID
 import com.wisnu.kurniawan.composetodolist.runtime.navigation.ARG_TASK_ID
@@ -25,7 +27,10 @@ class StepViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     stepEnvironment: IStepEnvironment
 ) :
-    StatefulViewModel<StepState, StepEffect, StepAction, IStepEnvironment>(StepState(), stepEnvironment) {
+    StatefulViewModel<StepState, StepEffect, StepAction, IStepEnvironment>(
+        StepState(now = stepEnvironment.dateTimeProvider.now()),
+        stepEnvironment
+    ) {
 
     private val taskId = savedStateHandle.get<String>(ARG_TASK_ID)
     private val listId = savedStateHandle.get<String>(ARG_LIST_ID)
@@ -41,7 +46,14 @@ class StepViewModel @Inject constructor(
             if (taskId != null && listId != null) {
                 environment.getTask(taskId, listId)
                     .collect { (task, color) ->
-                        setState { copy(task = task, color = color, repeatItems = repeatItems.select(task.repeat)) }
+                        setState {
+                            copy(
+                                task = task,
+                                color = color,
+                                repeatItems = repeatItems.select(task.repeat),
+                                now = environment.dateTimeProvider.now(),
+                            )
+                        }
                     }
             }
         }
@@ -165,11 +177,31 @@ class StepViewModel @Inject constructor(
                     }
                 }
             }
+
+            is StepAction.TaskAction.SelectDueDateSnooze -> {
+                viewModelScope.launch {
+                    val currentNow = environment.dateTimeProvider.now()
+                    setState { copy(now = currentNow) }
+                    val targetDateTime = action.preset.resolveTargetDateTime(state.value.task, currentNow)
+                    if (targetDateTime != null) {
+                        environment.updateTaskDueDate(targetDateTime, true, state.value.task.id)
+                    }
+                }
+            }
         }
     }
 
     private fun handleStepItemAction(action: StepAction.StepItemAction) {
         when (action) {
+            StepAction.StepItemAction.ApplyBulkStatus -> {
+                viewModelScope.launch {
+                    val progress = state.value.task.steps.toChecklistProgress() ?: return@launch
+                    val stepIds = state.value.task.steps.stepIdsRequiringStatus(progress.bulkAction.targetStatus)
+                    if (stepIds.isNotEmpty()) {
+                        environment.setStepsStatus(stepIds, progress.bulkAction.targetStatus)
+                    }
+                }
+            }
             is StepAction.StepItemAction.Create -> handleStepItemCreateAction(action)
             is StepAction.StepItemAction.Edit -> handleStepItemEditAction(action)
         }

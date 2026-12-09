@@ -4,6 +4,7 @@ import com.wisnu.kurniawan.composetodolist.foundation.wrapper.DateTimeProvider
 import com.wisnu.kurniawan.composetodolist.foundation.wrapper.IdProvider
 import com.wisnu.kurniawan.composetodolist.model.ToDoColor
 import com.wisnu.kurniawan.composetodolist.model.ToDoRepeat
+import com.wisnu.kurniawan.composetodolist.model.ToDoStatus
 import com.wisnu.kurniawan.composetodolist.model.ToDoStep
 import com.wisnu.kurniawan.composetodolist.model.ToDoTask
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +18,7 @@ interface IStepEnvironment {
     suspend fun toggleTaskStatus(task: ToDoTask)
     suspend fun setRepeatTask(task: ToDoTask, toDoRepeat: ToDoRepeat)
     suspend fun toggleStepStatus(step: ToDoStep)
+    suspend fun setStepsStatus(stepIds: List<String>, status: ToDoStatus)
     suspend fun createStep(name: String, taskId: String)
     suspend fun deleteStep(step: ToDoStep)
     suspend fun updateTask(name: String, taskId: String)

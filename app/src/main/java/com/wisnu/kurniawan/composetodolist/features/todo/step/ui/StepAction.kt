@@ -1,6 +1,7 @@
 package com.wisnu.kurniawan.composetodolist.features.todo.step.ui
 
 import androidx.compose.ui.text.input.TextFieldValue
+import com.wisnu.kurniawan.composetodolist.foundation.extension.DueDateSnoozePreset
 import com.wisnu.kurniawan.composetodolist.model.ToDoStep
 import java.time.LocalDate
 import java.time.LocalTime
@@ -21,9 +22,11 @@ sealed class StepAction {
         object EditDueTime : TaskAction()
         object DismissDueTimePicker : TaskAction()
         data class SelectDueTime(val time: LocalTime) : TaskAction()
+        data class SelectDueDateSnooze(val preset: DueDateSnoozePreset) : TaskAction()
     }
 
     sealed class StepItemAction : StepAction() {
+        object ApplyBulkStatus : StepItemAction()
         sealed class Edit : StepItemAction() {
             data class ClickSave(val stepId: String) : Edit()
             data class OnShow(val stepId: String) : Edit()

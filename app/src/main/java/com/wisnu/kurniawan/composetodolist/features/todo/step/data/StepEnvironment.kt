@@ -9,6 +9,7 @@ import com.wisnu.kurniawan.composetodolist.foundation.wrapper.DateTimeProvider
 import com.wisnu.kurniawan.composetodolist.foundation.wrapper.IdProvider
 import com.wisnu.kurniawan.composetodolist.model.ToDoColor
 import com.wisnu.kurniawan.composetodolist.model.ToDoRepeat
+import com.wisnu.kurniawan.composetodolist.model.ToDoStatus
 import com.wisnu.kurniawan.composetodolist.model.ToDoStep
 import com.wisnu.kurniawan.composetodolist.model.ToDoTask
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -60,6 +61,12 @@ class StepEnvironment @Inject constructor(
 
     override suspend fun toggleStepStatus(step: ToDoStep) {
         toDoStepProvider.updateStepStatus(step.id, step.status.toggle(), dateTimeProvider.now())
+    }
+
+    override suspend fun setStepsStatus(stepIds: List<String>, status: ToDoStatus) {
+        if (stepIds.isNotEmpty()) {
+            toDoStepProvider.updateStepStatus(stepIds, status, dateTimeProvider.now())
+        }
     }
 
     override suspend fun createStep(name: String, taskId: String) {

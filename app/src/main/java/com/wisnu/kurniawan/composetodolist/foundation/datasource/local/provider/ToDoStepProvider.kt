@@ -28,6 +28,13 @@ class ToDoStepProvider @Inject constructor(
         }
     }
 
+    suspend fun updateStepStatus(ids: List<String>, status: ToDoStatus, updatedAt: LocalDateTime) {
+        if (ids.isEmpty()) return
+        withContext(dispatcher) {
+            toDoStepWriteDao.updateStepStatus(ids, status, updatedAt)
+        }
+    }
+
     suspend fun updateStepName(id: String, name: String, updatedAt: LocalDateTime) {
         withContext(dispatcher) {
             toDoStepWriteDao.updateStepName(id, name, updatedAt)

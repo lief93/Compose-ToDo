@@ -1113,6 +1113,79 @@ class ToDoDaoWriteTest {
     }
 
     @Test
+    fun updateStepStatusBatchUpdatesOnlyTargetedIds() = runBlocking {
+        val updatedAt = LocalDateTime.of(2021, 1, 2, 0, 0, 0, 0)
+        val unknownGroupId = "unknown"
+        val listId1 = "listId1"
+        val taskId1 = "taskId1"
+        val group1 = ToDoGroupDb(
+            id = unknownGroupId,
+            name = "group1",
+            createdAt = DateFactory.constantDate,
+            updatedAt = DateFactory.constantDate,
+        )
+        val list1 = ToDoListDb(
+            color = ToDoColor.BLUE,
+            id = listId1,
+            name = "list1",
+            groupId = unknownGroupId,
+            createdAt = DateFactory.constantDate,
+            updatedAt = DateFactory.constantDate,
+        )
+        val task1 = ToDoTaskDb(
+            id = taskId1,
+            name = "task1",
+            listId = listId1,
+            status = ToDoStatus.IN_PROGRESS,
+            createdAt = DateFactory.constantDate,
+            updatedAt = DateFactory.constantDate,
+        )
+        val step1 = ToDoStepDb(
+            id = "1",
+            name = "step1",
+            taskId = taskId1,
+            status = ToDoStatus.IN_PROGRESS,
+            createdAt = DateFactory.constantDate,
+            updatedAt = DateFactory.constantDate,
+        )
+        val step2 = ToDoStepDb(
+            id = "2",
+            name = "step2",
+            taskId = taskId1,
+            status = ToDoStatus.COMPLETE,
+            createdAt = DateFactory.constantDate,
+            updatedAt = DateFactory.constantDate,
+        )
+        val step3 = ToDoStepDb(
+            id = "3",
+            name = "step3",
+            taskId = taskId1,
+            status = ToDoStatus.IN_PROGRESS,
+            createdAt = DateFactory.constantDate,
+            updatedAt = DateFactory.constantDate,
+        )
+
+        toDoGroupWriteDao.insertGroup(listOf(group1))
+        toDoListWriteDao.insertList(listOf(list1))
+        toDoTaskWriteDao.insertTask(listOf(task1))
+        toDoStepWriteDao.insertStep(listOf(step1, step2, step3))
+
+        toDoStepWriteDao.updateStepStatus(
+            ids = listOf(step1.id, step3.id),
+            status = ToDoStatus.COMPLETE,
+            updatedAt = updatedAt,
+        )
+
+        toDoStepReadDao.getStep().expect(
+            listOf(
+                step1.copy(status = ToDoStatus.COMPLETE, updatedAt = updatedAt),
+                step2,
+                step3.copy(status = ToDoStatus.COMPLETE, updatedAt = updatedAt),
+            )
+        )
+    }
+
+    @Test
     fun rearrangeStep() = runBlocking {
         val unknownGroupId = "unknown"
         val listId1 = "listId1"
