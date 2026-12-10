@@ -1,5 +1,7 @@
 package com.wisnu.kurniawan.composetodolist.features.todo.search.ui
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,10 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,9 +51,12 @@ fun SearchScreen(
 
     SearchScreen(
         searchText = state.searchText,
+        selectedFilter = state.statusFilter,
         items = state.items,
         onClickBack = onClickBack,
         onSearchChange = { viewModel.dispatch(SearchAction.ChangeSearchText(it)) },
+        onClearClick = { viewModel.dispatch(SearchAction.ClearSearchText) },
+        onSelectFilter = { viewModel.dispatch(SearchAction.SelectStatusFilter(it)) },
         onTaskItemClick = { onTaskItemClick(it.task.id, it.list.id) },
         onTaskStatusItemClick = { viewModel.dispatch(SearchAction.TaskAction.OnToggleStatus(it)) },
         onTaskSwipeToDelete = { viewModel.dispatch(SearchAction.TaskAction.Delete(it)) },
@@ -57,9 +66,12 @@ fun SearchScreen(
 @Composable
 private fun SearchScreen(
     searchText: TextFieldValue,
+    selectedFilter: SearchStatusFilter,
     items: List<ItemAllState>,
     onClickBack: () -> Unit,
     onSearchChange: (TextFieldValue) -> Unit,
+    onClearClick: () -> Unit,
+    onSelectFilter: (SearchStatusFilter) -> Unit,
     onTaskItemClick: (ItemAllState.Task) -> Unit,
     onTaskStatusItemClick: (ToDoTask) -> Unit,
     onTaskSwipeToDelete: (ToDoTask) -> Unit
@@ -85,7 +97,15 @@ private fun SearchScreen(
                 searchText = searchText,
                 focusRequester = focusRequest,
                 onSearchChange = onSearchChange,
-                onCancelClick = onClickBack
+                onCancelClick = onClickBack,
+                onClearClick = onClearClick,
+            )
+        }
+
+        if (searchText.text.isNotBlank()) {
+            SearchStatusFilterRow(
+                selectedFilter = selectedFilter,
+                onSelectFilter = onSelectFilter,
             )
         }
 
@@ -105,12 +125,37 @@ private fun SearchScreen(
 }
 
 @Composable
+private fun SearchStatusFilterRow(
+    selectedFilter: SearchStatusFilter,
+    onSelectFilter: (SearchStatusFilter) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SearchStatusFilter.values().forEach { filter ->
+            FilterChip(
+                selected = filter == selectedFilter,
+                onClick = { onSelectFilter(filter) },
+                label = {
+                    Text(text = stringResource(filter.labelRes))
+                },
+            )
+        }
+    }
+}
+
+@Composable
 fun SearchWidget(
     modifier: Modifier,
     searchText: TextFieldValue,
     focusRequester: FocusRequester,
     onSearchChange: (TextFieldValue) -> Unit,
     onCancelClick: () -> Unit,
+    onClearClick: () -> Unit = { onSearchChange(TextFieldValue()) },
 ) {
     PgTextField(
         value = searchText,
@@ -125,7 +170,18 @@ fun SearchWidget(
             PgIcon(
                 imageVector = Icons.Rounded.Search
             )
-        }
+        },
+        trailingIcon = if (searchText.text.isNotEmpty()) {
+            {
+                IconButton(onClick = onClearClick) {
+                    PgIcon(
+                        imageVector = Icons.Rounded.Close
+                    )
+                }
+            }
+        } else {
+            null
+        },
     )
 
     Spacer(Modifier.width(8.dp))
