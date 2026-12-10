@@ -41,7 +41,16 @@ class StepViewModel @Inject constructor(
             if (taskId != null && listId != null) {
                 environment.getTask(taskId, listId)
                     .collect { (task, color) ->
-                        setState { copy(task = task, color = color, repeatItems = repeatItems.select(task.repeat)) }
+                        val now = environment.dateTimeProvider.now()
+                        setState {
+                            copy(
+                                task = task,
+                                color = color,
+                                repeatItems = repeatItems.select(task.repeat),
+                                checklistProgress = StepChecklistPolicy.evaluate(task.steps),
+                                snoozeState = DueDateSnoozePolicy.evaluate(task, now)
+                            )
+                        }
                     }
             }
         }
@@ -52,6 +61,7 @@ class StepViewModel @Inject constructor(
             is StepAction.TaskAction -> handleTaskAction(action)
             is StepAction.StepItemAction -> handleStepItemAction(action)
             is StepAction.NoteAction -> handleStepNoteAction(action)
+            is StepAction.ApplyDueDateSnooze -> handleApplyDueDateSnooze(action.preset)
         }
     }
 
@@ -172,6 +182,29 @@ class StepViewModel @Inject constructor(
         when (action) {
             is StepAction.StepItemAction.Create -> handleStepItemCreateAction(action)
             is StepAction.StepItemAction.Edit -> handleStepItemEditAction(action)
+            StepAction.StepItemAction.ToggleAllSteps -> handleToggleAllSteps()
+        }
+    }
+
+    private fun handleToggleAllSteps() {
+        viewModelScope.launch {
+            val stepsToUpdate = StepChecklistPolicy.stepsToBulkTransition(state.value.task.steps)
+            for (step in stepsToUpdate) {
+                environment.toggleStepStatus(step)
+            }
+        }
+    }
+
+    private fun handleApplyDueDateSnooze(preset: DueDateSnoozePreset) {
+        viewModelScope.launch {
+            val now = environment.dateTimeProvider.now()
+            val currentTask = state.value.task
+            val nextDueDate = preset.resolveDueDateTime(currentTask, now)
+            if (nextDueDate != null) {
+                environment.updateTaskDueDate(nextDueDate, true, currentTask.id)
+            } else {
+                setState { copy(snoozeState = DueDateSnoozePolicy.evaluate(currentTask, now)) }
+            }
         }
     }
 

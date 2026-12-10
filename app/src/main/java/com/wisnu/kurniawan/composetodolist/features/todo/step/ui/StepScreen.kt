@@ -122,21 +122,28 @@ fun StepScreen(
         }
     }
 
+    StepDateTimeDialogs(
+        showDueDatePicker = state.showDueDatePicker,
+        dueDateInitial = state.dueDateInitial,
+        showDueTimePicker = state.showDueTimePicker,
+        dueTimeInitial = state.dueTimeInitial,
+        onClickDueDateItemSelect = { viewModel.dispatch(StepAction.TaskAction.SelectDueDate(it)) },
+        onClickDueDateItemCancel = { viewModel.dispatch(StepAction.TaskAction.DismissDueDatePicker) },
+        onClickDueTimeItemSelect = { viewModel.dispatch(StepAction.TaskAction.SelectDueTime(it)) },
+        onClickDueTimeItemCancel = { viewModel.dispatch(StepAction.TaskAction.DismissDueTimePicker) },
+    )
+
     StepScreen(
         onClickBack = onClickBack,
         task = state.task,
         steps = state.task.steps,
         color = state.color.toColor(),
+        checklistProgress = state.checklistProgress,
+        snoozeState = state.snoozeState,
         listState = listState,
-
-        showDueDatePicker = state.showDueDatePicker,
-        dueDateInitial = state.dueDateInitial,
-
-        showDueTimePicker = state.showDueTimePicker,
-        dueTimeInitial = state.dueTimeInitial,
-
         onClickTaskName = onClickTaskName,
         onClickTaskStatus = { viewModel.dispatch(StepAction.TaskAction.OnToggleStatus) },
+        onClickToggleAllSteps = { viewModel.dispatch(StepAction.StepItemAction.ToggleAllSteps) },
         onClickCreateStep = onClickCreateStep,
         onClickStep = { onClickStep(it.id) },
         onClickStepStatus = { viewModel.dispatch(StepAction.StepItemAction.Edit.OnToggleStatus(it)) },
@@ -145,33 +152,11 @@ fun StepScreen(
             viewModel.dispatch(StepAction.TaskAction.Delete)
             onClickTaskDelete()
         },
-
-        onClickDueDateItem = {
-            viewModel.dispatch(StepAction.TaskAction.EditDueDate)
-        },
-        onClickDueDateItemSelect = {
-            viewModel.dispatch(StepAction.TaskAction.SelectDueDate(it))
-        },
-        onClickDueDateItemCancel = {
-            viewModel.dispatch(StepAction.TaskAction.DismissDueDatePicker)
-        },
-        onCheckDueDateItemChange = { checked ->
-            viewModel.dispatch(StepAction.TaskAction.ChangeDueDate(checked))
-        },
-
-        onClickDueTimeItem = {
-            viewModel.dispatch(StepAction.TaskAction.EditDueTime)
-        },
-        onClickDueTimeItemSelect = {
-            viewModel.dispatch(StepAction.TaskAction.SelectDueTime(it))
-        },
-        onClickDueTimeItemCancel = {
-            viewModel.dispatch(StepAction.TaskAction.DismissDueTimePicker)
-        },
-        onCheckDueTimeItemChange = { checked ->
-            viewModel.dispatch(StepAction.TaskAction.ChangeDueTime(checked))
-        },
-
+        onClickDueDateItem = { viewModel.dispatch(StepAction.TaskAction.EditDueDate) },
+        onCheckDueDateItemChange = { checked -> viewModel.dispatch(StepAction.TaskAction.ChangeDueDate(checked)) },
+        onClickDueTimeItem = { viewModel.dispatch(StepAction.TaskAction.EditDueTime) },
+        onCheckDueTimeItemChange = { checked -> viewModel.dispatch(StepAction.TaskAction.ChangeDueTime(checked)) },
+        onSelectSnoozePreset = { viewModel.dispatch(StepAction.ApplyDueDateSnooze(it)) },
         onClickRepeatItem = onClickRepeatItem,
         onClickUpdateNote = onClickUpdateNote
     )
@@ -183,37 +168,25 @@ private fun StepScreen(
     task: ToDoTask,
     steps: List<ToDoStep>,
     color: Color,
+    checklistProgress: ChecklistProgressState,
+    snoozeState: DueDateSnoozeState,
     listState: LazyListState,
-
-    showDueDatePicker: Boolean,
-    dueDateInitial: LocalDate,
-
-    showDueTimePicker: Boolean,
-    dueTimeInitial: LocalTime,
-
     onClickTaskName: () -> Unit,
     onClickTaskStatus: () -> Unit,
+    onClickToggleAllSteps: () -> Unit,
     onClickCreateStep: () -> Unit,
     onClickStep: (ToDoStep) -> Unit,
     onClickStepStatus: (ToDoStep) -> Unit,
     onSwipeToDeleteStep: (ToDoStep) -> Unit,
     onClickTaskDelete: () -> Unit,
-
     onClickDueDateItem: () -> Unit,
-    onClickDueDateItemSelect: (LocalDate?) -> Unit,
-    onClickDueDateItemCancel: () -> Unit,
     onCheckDueDateItemChange: (Boolean) -> Unit,
-
     onClickDueTimeItem: () -> Unit,
-    onClickDueTimeItemSelect: (LocalTime) -> Unit,
-    onClickDueTimeItemCancel: () -> Unit,
     onCheckDueTimeItemChange: (Boolean) -> Unit,
-
+    onSelectSnoozePreset: (DueDateSnoozePreset) -> Unit,
     onClickRepeatItem: () -> Unit,
     onClickUpdateNote: () -> Unit,
 ) {
-    val resources = LocalContext.current.resources
-
     PgPageLayout {
         StepTitle(onClickBack = onClickBack)
 
@@ -224,38 +197,28 @@ private fun StepScreen(
             onClickTaskStatus = onClickTaskStatus
         )
 
+        StepChecklistSummaryBar(
+            progressState = checklistProgress,
+            color = color,
+            onClickBulkAction = onClickToggleAllSteps
+        )
+
         StepContent(
             modifier = Modifier.weight(1f),
             task = task,
-            dueDateTitle = task.dueDateDisplayable(resources) ?: stringResource(R.string.todo_add_due_date_task),
-            dueDateTimeTitle = task.timeDisplayable() ?: stringResource(R.string.todo_add_due_date_time_task),
             steps = steps,
             color = color,
-            note = task.note,
-            noteUpdatedAtTitle = task.noteUpdatedAtDisplayable(),
+            snoozeState = snoozeState,
             listState = listState,
-
-            showDueDatePicker = showDueDatePicker,
-            dueDateInitial = dueDateInitial,
-
-            showDueTimePicker = showDueTimePicker,
-            dueTimeInitial = dueTimeInitial,
-
             onClickCreateStep = onClickCreateStep,
             onClickStep = onClickStep,
             onClickStepStatus = onClickStepStatus,
             onSwipeToDeleteStep = onSwipeToDeleteStep,
-
             onClickDueDateItem = onClickDueDateItem,
-            onClickDueDateItemSelect = onClickDueDateItemSelect,
-            onClickDueDateItemCancel = onClickDueDateItemCancel,
             onCheckDueDateItemChange = onCheckDueDateItemChange,
-
             onClickDueTimeItem = onClickDueTimeItem,
-            onClickDueTimeItemSelect = onClickDueTimeItemSelect,
-            onClickDueTimeItemCancel = onClickDueTimeItemCancel,
             onCheckDueTimeItemChange = onCheckDueTimeItemChange,
-
+            onSelectSnoozePreset = onSelectSnoozePreset,
             onClickRepeatItem = onClickRepeatItem,
             onClickUpdateNote = onClickUpdateNote
         )
@@ -386,42 +349,17 @@ private fun TaskCell(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun StepContent(
-    modifier: Modifier,
-    task: ToDoTask,
-    dueDateTitle: String,
-    dueDateTimeTitle: String,
-    steps: List<ToDoStep>,
-    note: String,
-    noteUpdatedAtTitle: String,
-    color: Color,
-    listState: LazyListState,
-
+private fun StepDateTimeDialogs(
     showDueDatePicker: Boolean,
     dueDateInitial: LocalDate,
-
     showDueTimePicker: Boolean,
     dueTimeInitial: LocalTime,
-
-    onClickStep: (ToDoStep) -> Unit,
-    onClickStepStatus: (ToDoStep) -> Unit,
-    onSwipeToDeleteStep: (ToDoStep) -> Unit,
-    onClickCreateStep: () -> Unit,
-
-    onClickDueDateItem: () -> Unit,
     onClickDueDateItemSelect: (LocalDate?) -> Unit,
     onClickDueDateItemCancel: () -> Unit,
-    onCheckDueDateItemChange: (Boolean) -> Unit,
-
-    onClickDueTimeItem: () -> Unit,
     onClickDueTimeItemSelect: (LocalTime) -> Unit,
     onClickDueTimeItemCancel: () -> Unit,
-    onCheckDueTimeItemChange: (Boolean) -> Unit,
-
-    onClickRepeatItem: () -> Unit,
-    onClickUpdateNote: () -> Unit,
 ) {
     if (showDueTimePicker) {
         val timePickerState = remember {
@@ -468,7 +406,29 @@ private fun StepContent(
             DatePicker(state = datePickerState)
         }
     }
+}
 
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun StepContent(
+    modifier: Modifier,
+    task: ToDoTask,
+    steps: List<ToDoStep>,
+    color: Color,
+    snoozeState: DueDateSnoozeState,
+    listState: LazyListState,
+    onClickStep: (ToDoStep) -> Unit,
+    onClickStepStatus: (ToDoStep) -> Unit,
+    onSwipeToDeleteStep: (ToDoStep) -> Unit,
+    onClickCreateStep: () -> Unit,
+    onClickDueDateItem: () -> Unit,
+    onCheckDueDateItemChange: (Boolean) -> Unit,
+    onClickDueTimeItem: () -> Unit,
+    onCheckDueTimeItemChange: (Boolean) -> Unit,
+    onSelectSnoozePreset: (DueDateSnoozePreset) -> Unit,
+    onClickRepeatItem: () -> Unit,
+    onClickUpdateNote: () -> Unit,
+) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         state = listState
@@ -484,140 +444,26 @@ private fun StepContent(
             )
         }
 
-        item {
-            StepCellCreator(
-                color = color,
-                onClick = onClickCreateStep
-            )
-        }
+        item { StepCellCreator(color = color, onClick = onClickCreateStep) }
 
         item { Spacer(Modifier.height(16.dp)) }
 
         item {
-            ActionCell(
-                title = dueDateTitle,
-                shape = RoundedCornerShape(
-                    topStart = MediumRadius,
-                    topEnd = MediumRadius
-                ),
-                iconBgColor = ListRed,
-                leftIcon = Icons.Rounded.Event,
-                showDivider = true,
-                onClick = if (task.isDueDateSet()) {
-                    onClickDueDateItem
-                } else {
-                    null
-                },
-                trailing = {
-                    Switch(
-                        checked = task.isDueDateSet(),
-                        onCheckedChange = onCheckDueDateItemChange,
-                    )
-                },
-                titleColor = if (task.isExpired()) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    Color.Unspecified
-                }
+            StepScheduleSection(
+                task = task,
+                snoozeState = snoozeState,
+                onClickDueDateItem = onClickDueDateItem,
+                onCheckDueDateItemChange = onCheckDueDateItemChange,
+                onClickDueTimeItem = onClickDueTimeItem,
+                onCheckDueTimeItemChange = onCheckDueTimeItemChange,
+                onSelectSnoozePreset = onSelectSnoozePreset,
+                onClickRepeatItem = onClickRepeatItem
             )
-            ActionCell(
-                title = dueDateTimeTitle,
-                shape = RoundedCornerShape(
-                    bottomStart = MediumRadius,
-                    bottomEnd = MediumRadius
-                ),
-                iconBgColor = ListBlue,
-                leftIcon = Icons.Rounded.Schedule,
-                showDivider = false,
-                onClick = if (task.isDueDateTimeSet) {
-                    onClickDueTimeItem
-                } else {
-                    null
-                },
-                trailing = {
-                    Switch(
-                        checked = task.isDueDateTimeSet,
-                        onCheckedChange = onCheckDueTimeItemChange,
-                    )
-                },
-                titleColor = if (task.isExpired() && task.isDueDateTimeSet) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    Color.Unspecified
-                }
-            )
-            Spacer(Modifier.height(16.dp))
-
-            if (task.isDueDateSet()) {
-                ActionCell(
-                    title = stringResource(R.string.todo_add_due_date_repeat_task),
-                    shape = RoundedCornerShape(size = MediumRadius),
-                    iconBgColor = CommonGrey,
-                    leftIcon = Icons.Rounded.Repeat,
-                    showDivider = false,
-                    onClick = onClickRepeatItem,
-                    trailing = {
-                        Row {
-                            Text(
-                                text = stringResource(task.repeat.displayable()),
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Normal),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = AlphaDisabled)
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            PgIcon(
-                                imageVector = Icons.Rounded.ChevronRight,
-                                tint = LocalContentColor.current.copy(alpha = AlphaDisabled)
-                            )
-                        }
-                    }
-                )
-
-                Spacer(Modifier.height(16.dp))
-            }
         }
 
-        item {
-            val shape = RoundedCornerShape(size = MediumRadius)
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .clip(shape)
-                    .clickable(onClick = onClickUpdateNote),
-                shape = shape,
-                color = MaterialTheme.colorScheme.secondary
-            ) {
-                Column(
-                    modifier = Modifier.padding(all = 16.dp)
-                ) {
-                    if (note.isBlank()) {
-                        Text(
-                            text = stringResource(R.string.todo_add_note),
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                    } else {
-                        Text(
-                            text = note,
-                            style = MaterialTheme.typography.titleSmall,
-                            maxLines = 6,
-                            overflow = TextOverflow.Ellipsis
-                        )
+        item { StepNoteSection(task = task, onClickUpdateNote = onClickUpdateNote) }
 
-                        Spacer(Modifier.size(8.dp))
-
-                        Text(
-                            text = stringResource(R.string.todo_note) + "・" + noteUpdatedAtTitle,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = AlphaMedium)
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            Spacer(Modifier.height(70.dp))
-        }
+        item { Spacer(Modifier.height(70.dp)) }
     }
 }
 
@@ -694,7 +540,7 @@ private fun StepCellCreator(
 }
 
 @Composable
-private fun ActionCell(
+internal fun ActionCell(
     title: String,
     titleColor: Color = Color.Unspecified,
     shape: Shape,
