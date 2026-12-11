@@ -15,6 +15,18 @@
     <string name="setting_logout">Keluar</string>
     <string name="setting_logout_confirm">Keluar?</string>
     <string name="setting_language">Bahasa</string>
+    <string name="setting_notification">Notifikasi</string>
+
+    <string name="notification_setting_title">Pengaturan Notifikasi</string>
+    <string name="notification_setting_back">Kembali</string>
+    <string name="notification_setting_general_notification">Notifikasi Umum</string>
+    <string name="notification_setting_sound">Suara</string>
+    <string name="notification_setting_sound_call">Suara Panggilan</string>
+    <string name="notification_setting_vibrate">Getar</string>
+    <string name="notification_setting_special_offers">Penawaran Khusus</string>
+    <string name="notification_setting_payments">Pembayaran</string>
+    <string name="notification_setting_promo_and_discount">Promo dan diskon</string>
+    <string name="notification_setting_cashback">Cashback</string>
 
     <string name="todo_done">Selesai</string>
     <string name="todo_today">Hari ini</string>

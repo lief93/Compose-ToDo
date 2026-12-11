@@ -20,6 +20,18 @@
     <string name="setting_language">Language</string>
     <string name="setting_language_english" translatable="false">English</string>
     <string name="setting_language_indonesia" translatable="false">Bahasa Indonesia</string>
+    <string name="setting_notification">Notification</string>
+
+    <string name="notification_setting_title">Notification Setting</string>
+    <string name="notification_setting_back">Back</string>
+    <string name="notification_setting_general_notification">General Notification</string>
+    <string name="notification_setting_sound">Sound</string>
+    <string name="notification_setting_sound_call">Sound Call</string>
+    <string name="notification_setting_vibrate">Vibrate</string>
+    <string name="notification_setting_special_offers">Special Offers</string>
+    <string name="notification_setting_payments">Payments</string>
+    <string name="notification_setting_promo_and_discount">Promo and discount</string>
+    <string name="notification_setting_cashback">Cashback</string>
 
     <string name="todo_done">Done</string>
     <string name="todo_today">Today</string>
