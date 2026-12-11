@@ -5,6 +5,7 @@
     <string name="login_password">Kata sandi</string>
 
     <string name="setting_title">Menu utama</string>
+    <string name="setting_my_profile">Profil saya</string>
     <string name="setting_theme">Tema</string>
     <string name="setting_theme_automatic">Otomatis</string>
     <string name="setting_theme_light">Daylight</string>
@@ -15,6 +16,12 @@
     <string name="setting_logout">Keluar</string>
     <string name="setting_logout_confirm">Keluar?</string>
     <string name="setting_language">Bahasa</string>
+
+    <string name="profile_full_name">Nama Lengkap</string>
+    <string name="profile_date_of_birth">Tanggal Lahir</string>
+    <string name="profile_email">Email</string>
+    <string name="profile_phone_number">Nomor Telepon</string>
+    <string name="profile_update_button">Perbarui Profil</string>
 
     <string name="todo_done">Selesai</string>
     <string name="todo_today">Hari ini</string>

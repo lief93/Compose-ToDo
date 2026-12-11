@@ -21,6 +21,7 @@ fun SettingScreen(
     onClickLogout: () -> Unit,
     onClickTheme: () -> Unit,
     onClickLanguage: () -> Unit,
+    onClickProfile: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -33,6 +34,9 @@ fun SettingScreen(
                 SettingItem(
                     onClick = {
                         when (item) {
+                            is SettingItem.Profile -> {
+                                onClickProfile()
+                            }
                             is SettingItem.Logout -> {
                                 onClickLogout()
                             }

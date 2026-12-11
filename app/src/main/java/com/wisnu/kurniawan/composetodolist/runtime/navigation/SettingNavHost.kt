@@ -5,11 +5,14 @@ import androidx.compose.runtime.MutableState
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import com.wisnu.kurniawan.composetodolist.features.localized.setting.ui.LanguageScreen
 import com.wisnu.kurniawan.composetodolist.features.localized.setting.ui.LocalizedSettingViewModel
 import com.wisnu.kurniawan.composetodolist.features.logout.ui.LogoutScreen
 import com.wisnu.kurniawan.composetodolist.features.logout.ui.LogoutViewModel
+import com.wisnu.kurniawan.composetodolist.features.profile.ui.ProfileScreen
+import com.wisnu.kurniawan.composetodolist.features.profile.ui.ProfileViewModel
 import com.wisnu.kurniawan.composetodolist.features.setting.ui.SettingScreen
 import com.wisnu.kurniawan.composetodolist.features.setting.ui.SettingViewModel
 import com.wisnu.kurniawan.composetodolist.features.theme.ui.ThemeScreen
@@ -27,7 +30,8 @@ fun NavGraphBuilder.SettingNavHost(
                 viewModel = viewModel,
                 onClickLogout = { navController.navigate(SettingFlow.Logout.route) },
                 onClickLanguage = { navController.navigate(SettingFlow.Language.route) },
-                onClickTheme = { navController.navigate(SettingFlow.Theme.route) }
+                onClickTheme = { navController.navigate(SettingFlow.Theme.route) },
+                onClickProfile = { navController.navigate(SettingFlow.Profile.route) }
             )
         }
         bottomSheet(SettingFlow.Theme.route) {
@@ -57,6 +61,13 @@ fun NavGraphBuilder.SettingNavHost(
             val viewModel = hiltViewModel<LocalizedSettingViewModel>()
             bottomSheetConfig.value = DefaultMainBottomSheetConfig
             LanguageScreen(
+                viewModel = viewModel,
+                onClickBack = { navController.navigateUp() }
+            )
+        }
+        composable(SettingFlow.Profile.route) {
+            val viewModel = hiltViewModel<ProfileViewModel>()
+            ProfileScreen(
                 viewModel = viewModel,
                 onClickBack = { navController.navigateUp() }
             )

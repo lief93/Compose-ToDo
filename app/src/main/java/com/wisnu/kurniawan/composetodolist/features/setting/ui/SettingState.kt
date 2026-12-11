@@ -9,6 +9,7 @@ data class SettingState(
 ) {
     companion object {
         private fun initial() = listOf(
+            SettingItem.Profile(R.string.setting_my_profile),
             SettingItem.Theme(R.string.setting_theme),
             SettingItem.Language(R.string.setting_language),
             // SettingItem.Logout(R.string.setting_logout),
@@ -17,6 +18,7 @@ data class SettingState(
 }
 
 sealed class SettingItem(open val title: Int) {
+    data class Profile(override val title: Int) : SettingItem(title)
     data class Theme(override val title: Int) : SettingItem(title)
     data class Logout(override val title: Int) : SettingItem(title)
     data class Language(override val title: Int) : SettingItem(title)
