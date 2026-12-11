@@ -10,6 +10,8 @@ import com.wisnu.kurniawan.composetodolist.features.localized.setting.ui.Languag
 import com.wisnu.kurniawan.composetodolist.features.localized.setting.ui.LocalizedSettingViewModel
 import com.wisnu.kurniawan.composetodolist.features.logout.ui.LogoutScreen
 import com.wisnu.kurniawan.composetodolist.features.logout.ui.LogoutViewModel
+import com.wisnu.kurniawan.composetodolist.features.notification.setting.ui.NotificationSettingScreen
+import com.wisnu.kurniawan.composetodolist.features.notification.setting.ui.NotificationSettingViewModel
 import com.wisnu.kurniawan.composetodolist.features.setting.ui.SettingScreen
 import com.wisnu.kurniawan.composetodolist.features.setting.ui.SettingViewModel
 import com.wisnu.kurniawan.composetodolist.features.theme.ui.ThemeScreen
@@ -27,7 +29,8 @@ fun NavGraphBuilder.SettingNavHost(
                 viewModel = viewModel,
                 onClickLogout = { navController.navigate(SettingFlow.Logout.route) },
                 onClickLanguage = { navController.navigate(SettingFlow.Language.route) },
-                onClickTheme = { navController.navigate(SettingFlow.Theme.route) }
+                onClickTheme = { navController.navigate(SettingFlow.Theme.route) },
+                onClickNotification = { navController.navigate(SettingFlow.Notification.route) }
             )
         }
         bottomSheet(SettingFlow.Theme.route) {
@@ -61,5 +64,20 @@ fun NavGraphBuilder.SettingNavHost(
                 onClickBack = { navController.navigateUp() }
             )
         }
+        notificationSettingDestination(navController, bottomSheetConfig)
+    }
+}
+
+private fun NavGraphBuilder.notificationSettingDestination(
+    navController: NavHostController,
+    bottomSheetConfig: MutableState<MainBottomSheetConfig>
+) {
+    bottomSheet(SettingFlow.Notification.route) {
+        val viewModel = hiltViewModel<NotificationSettingViewModel>()
+        bottomSheetConfig.value = DefaultMainBottomSheetConfig
+        NotificationSettingScreen(
+            viewModel = viewModel,
+            onClickBack = { navController.navigateUp() }
+        )
     }
 }
