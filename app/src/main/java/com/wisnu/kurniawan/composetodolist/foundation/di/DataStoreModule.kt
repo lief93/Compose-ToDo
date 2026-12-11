@@ -5,11 +5,13 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.dataStore
 import com.wisnu.kurniawan.composetodolist.foundation.datasource.preference.serializer.CredentialPreferenceSerializer
 import com.wisnu.kurniawan.composetodolist.foundation.datasource.preference.serializer.LanguagePreferenceSerializer
+import com.wisnu.kurniawan.composetodolist.foundation.datasource.preference.serializer.ProfilePreferenceSerializer
 import com.wisnu.kurniawan.composetodolist.foundation.datasource.preference.serializer.ThemePreferenceSerializer
 import com.wisnu.kurniawan.composetodolist.foundation.datasource.preference.serializer.UserPreferenceSerializer
 import com.wisnu.kurniawan.composetodolist.foundation.datasource.preference.model.CredentialPreference
 import com.wisnu.kurniawan.composetodolist.foundation.datasource.preference.model.UserLanguagePreference
 import com.wisnu.kurniawan.composetodolist.foundation.datasource.preference.model.UserPreference
+import com.wisnu.kurniawan.composetodolist.foundation.datasource.preference.model.UserProfilePreference
 import com.wisnu.kurniawan.composetodolist.foundation.datasource.preference.model.UserThemePreference
 import dagger.Module
 import dagger.Provides
@@ -22,6 +24,7 @@ private const val CREDENTIAL_NAME = "credential-preference.pb"
 private const val USER_NAME = "user-preference.pb"
 private const val THEME_NAME = "theme-preference.pb"
 private const val LANGUAGE_NAME = "language-preference.pb"
+private const val USER_PROFILE_NAME = "user-profile-preference.pb"
 
 private val Context.credentialDataStore: DataStore<CredentialPreference> by dataStore(
     fileName = CREDENTIAL_NAME,
@@ -38,6 +41,10 @@ private val Context.themeDataStore: DataStore<UserThemePreference> by dataStore(
 val Context.languageDatastore: DataStore<UserLanguagePreference> by dataStore(
     fileName = LANGUAGE_NAME,
     serializer = LanguagePreferenceSerializer
+)
+private val Context.userProfileDataStore: DataStore<UserProfilePreference> by dataStore(
+    fileName = USER_PROFILE_NAME,
+    serializer = ProfilePreferenceSerializer
 )
 
 @Module
@@ -66,6 +73,12 @@ object DataStoreModule {
     @Provides
     fun provideLanguageDataStore(@ApplicationContext context: Context): DataStore<UserLanguagePreference> {
         return context.languageDatastore
+    }
+
+    @Singleton
+    @Provides
+    fun provideUserProfileDataStore(@ApplicationContext context: Context): DataStore<UserProfilePreference> {
+        return context.userProfileDataStore
     }
 
 }

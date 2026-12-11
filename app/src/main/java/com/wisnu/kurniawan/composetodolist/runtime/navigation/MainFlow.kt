@@ -197,6 +197,10 @@ sealed class SettingFlow(val name: String) {
     object Language : SettingFlow("language-screen") {
         val route = name
     }
+
+    object Profile : SettingFlow("profile-screen") {
+        val route = name
+    }
 }
 
 sealed class StepFlow(val name: String) {
